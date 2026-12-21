@@ -2,8 +2,8 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
 import { i18n } from "discourse-i18n";
-import DButton from "discourse/components/d-button";
-import CategoryChooser from "discourse/components/category-chooser";
+import DButton from "discourse/ui-kit/d-button";
+import CategoryChooser from "discourse/select-kit/components/category-chooser";
 import MediaWikiUploader from "../../components/media-wiki-uploader";
 
 export default class MediaWikiImport extends Component {
