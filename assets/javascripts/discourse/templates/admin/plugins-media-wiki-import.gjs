@@ -4,7 +4,7 @@ import { action } from "@ember/object";
 import { i18n } from "discourse-i18n";
 import DButton from "discourse/components/d-button";
 import CategoryChooser from "discourse/components/category-chooser";
-import MediaWikiUploader from "../components/media-wiki-uploader";
+import MediaWikiUploader from "../../components/media-wiki-uploader";
 
 export default class MediaWikiImport extends Component {
   @tracked uploadedMediaWikiExportUrl = null;
