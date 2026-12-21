@@ -34,9 +34,6 @@ export default Controller.extend({
   },
 
   actions: {
-    uploadComplete() {
-    },
-
     import() {
       this.setProperties({
         errorMessageExportFile: null,

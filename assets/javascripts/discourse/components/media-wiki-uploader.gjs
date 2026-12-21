@@ -4,8 +4,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { i18n } from "discourse-i18n";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
-import Uppy from "@uppy/core";
-import { uploadOnce } from "discourse/lib/uppy/uppy-upload";
+import { UppyUpload } from "discourse/lib/uppy/uppy-upload";
 
 export default class MediaWikiUploader extends Component {
   @service siteSettings;
@@ -33,25 +32,23 @@ export default class MediaWikiUploader extends Component {
 
     this.uploading = true;
     this.uploadProgress = 0;
+    
+    const uppyUpload = new UppyUpload(this, {
+      id: "media-wiki-import-upload",
+      type: "mediawiki-export",
+      uploadUrl: "/uploads.json",
+      uploadDone: (upload) => {
+        this.uploadedMediaWikiExportUrl = upload.url;
+        this.uploadedMediaWikiExportId = upload.id;
+        this.uploadedMediaWikiExportDisplayName = `${upload.original_filename} (${upload.human_filesize})`;
 
-    try {
-      const upload = await uploadOnce(file, {
-        type: "mediawiki-export",
-        url: "/uploads.json",
-        data: this.data,
-        onProgress: (progress) => {
-          this.uploadProgress = Math.round(progress * 100);
-        },
-      });
-
-      this.uploadedMediaWikiExportUrl = upload.url;
-      this.uploadedMediaWikiExportId = upload.id;
-      this.uploadedMediaWikiExportDisplayName = `${upload.original_filename} (${upload.human_filesize})`;
-
-      this.args.done?.();
-    } finally {
-      this.uploading = false;
-    }
+        this.args.done?.();
+        this.uploading = false;
+      },
+      onProgressUploadsChanged: (inProgressUploads) => {
+        this.uploadProgress = Math.round(inProgressUploads * 100);
+      }
+    });
   }
 
   <template>
