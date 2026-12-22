@@ -1,80 +1,47 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { action } from "@ember/object";
-import { service } from "@ember/service";
-import { i18n } from "discourse-i18n";
-import dIcon from "discourse/ui-kit/helpers/d-icon";
 import UppyUpload from "discourse/lib/uppy/uppy-upload";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
+import { i18n } from "discourse-i18n";
 
 export default class MediaWikiUploader extends Component {
-  @service siteSettings;
+  @tracked uploadedDisplayName = null;
 
-  @tracked uploading = false;
-  @tracked uploadProgress = 0;
-  @tracked uploadedMediaWikiExportUrl = null;
-  @tracked uploadedMediaWikiExportId = null;
-  @tracked uploadedMediaWikiExportDisplayName = null;
-
-  get data() {
-    return { user_id: this.args.userId };
-  }
-
-  validateUploadedFilesOptions() {
-    return { skipValidation: true };
-  }
-
-  @action
-  async onFileSelected(event) {
-    const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
-    this.uploading = true;
-    this.uploadProgress = 0;
-    
-    const uppyUpload = new UppyUpload(this, {
-      id: "media-wiki-import-upload",
-      type: "mediawiki-export",
-      uploadUrl: "/uploads.json",
-      uploadDone: (upload) => {
-        this.uploadedMediaWikiExportUrl = upload.url;
-        this.uploadedMediaWikiExportId = upload.id;
-        this.uploadedMediaWikiExportDisplayName = `${upload.original_filename} (${upload.human_filesize})`;
-
-        this.args.done?.();
-        this.uploading = false;
-      },
-      onProgressUploadsChanged: (inProgressUploads) => {
-        this.uploadProgress = Math.round(inProgressUploads * 100);
-      }
-    });
-  }
+  uppyUpload = new UppyUpload(this, {
+    id: "media-wiki-import-upload",
+    type: "mediawiki-export",
+    validateUploadedFilesOptions: { skipValidation: true },
+    uploadDone: (upload) => {
+      this.uploadedDisplayName = `${upload.original_filename} (${upload.human_filesize})`;
+      this.args.done?.(upload);
+    },
+  });
 
   <template>
     <span>
       <label
         class="btn"
-        disabled={{this.uploading}}
+        disabled={{this.uppyUpload.uploading}}
         title={{i18n "media_wiki_import.uploader.title"}}
       >
         {{dIcon "upload"}}
-        {{#if this.uploading}}
-          {{i18n "uploading"}} {{this.uploadProgress}}%
+        {{#if this.uppyUpload.uploading}}
+          {{i18n "uploading"}}
+          {{this.uppyUpload.uploadProgress}}%
         {{else}}
           {{i18n "upload"}}
         {{/if}}
         <input
+          {{this.uppyUpload.setup}}
           id={{@id}}
           class="hidden-upload-field"
-          disabled={{this.uploading}}
+          disabled={{this.uppyUpload.uploading}}
           type="file"
           accept=".xml"
-          {{on "change" this.onFileSelected}}
         />
       </label>
 
-      {{this.uploadedMediaWikiExportDisplayName}}
+      {{this.uploadedDisplayName}}
     </span>
   </template>
 }

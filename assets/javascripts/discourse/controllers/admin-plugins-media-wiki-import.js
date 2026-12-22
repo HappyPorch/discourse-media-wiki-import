@@ -15,6 +15,7 @@ export default class MediaWikiImportController extends Controller {
   @tracked importing = false;
 
   constructor() {
+    super(...arguments);
     this.importRunning();
   }
 
@@ -82,9 +83,5 @@ export default class MediaWikiImportController extends Controller {
   @action
   dummy(event) {
     event.preventDefault();
-  }
-
-  get parentCategories() {
-    // return the list of parent categories
   }
 }
