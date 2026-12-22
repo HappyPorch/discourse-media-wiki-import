@@ -1,10 +1,16 @@
 import { on } from "@ember/modifier";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
+import DBreadcrumbsItem from "discourse/ui-kit/d-breadcrumbs-item";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import MediaWikiUploader from "../../components/media-wiki-uploader";
+import MediaWikiUploader from "discourse/plugins/discourse-media-wiki-import/discourse/components/media-wiki-uploader";
 
 export default <template>
+  <DBreadcrumbsItem
+    @label={{i18n "media_wiki_import.import.nav_label"}}
+    @path="/admin/plugins/discourse-media-wiki-import/import"
+  />
+
   <form class="media-wiki-import" {{on "submit" @controller.dummy}}>
     <div>
       <label for="file">

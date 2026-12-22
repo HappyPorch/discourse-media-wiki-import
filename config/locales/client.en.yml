@@ -5,7 +5,8 @@ en:
       uploader:
         title: "Select file"
         upload_progress: "Uploading..."
-      import: 
+      import:
+        nav_label: "Import"
         file_label: "Upload a MediaWiki export XML file containing the articles that should be imported:"
         category_label: "Select the category to which the uploaded articles should be added:"
         submit_label: "Import"

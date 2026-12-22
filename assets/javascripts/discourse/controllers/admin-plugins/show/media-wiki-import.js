@@ -5,7 +5,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 
-export default class MediaWikiImportController extends Controller {
+export default class AdminPluginsShowMediaWikiImportController extends Controller {
   @tracked uploadedMediaWikiExportUrl = null;
   @tracked uploadedMediaWikiExportId = null;
   @tracked categoryId = null;
@@ -13,11 +13,6 @@ export default class MediaWikiImportController extends Controller {
   @tracked errorMessageCategory = null;
   @tracked successMessage = null;
   @tracked importing = false;
-
-  constructor() {
-    super(...arguments);
-    this.importRunning();
-  }
 
   importRunning(isImporting) {
     ajax("/media-wiki-import/import-running", { type: "GET" })

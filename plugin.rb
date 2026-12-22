@@ -1,6 +1,6 @@
 # name: discourse-media-wiki-import
 # about: Plugin that imports the articles from a MediaWiki export file as topics into a Discourse category. 
-# version: 0.4.18
+# version: 0.4.19
 # authors: HappyPorch
 # url: https://github.com/HappyPorch/discourse-media-wiki-import/
 
@@ -20,11 +20,10 @@ after_initialize do
     get 'import-running' => 'import#import_running'
   end
 
-  add_admin_route 'media_wiki_import.title', 'media-wiki-import'
+  add_admin_route 'media_wiki_import.title', 'discourse-media-wiki-import', use_new_show_route: true
 
   Discourse::Application.routes.append do
     mount ::DiscourseMediaWikiImport::Engine, at: '/media-wiki-import'
-    get '/admin/plugins/media-wiki-import' => 'admin/plugins#index', constraints: AdminConstraint.new
   end
 
   load File.expand_path('../app/jobs/process_import.rb', __FILE__)

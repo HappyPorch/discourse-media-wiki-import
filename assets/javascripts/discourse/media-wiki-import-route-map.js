@@ -1,7 +1,7 @@
 export default {
-  resource: 'admin.adminPlugins',
-  path: '/plugins',
+  resource: "admin.adminPlugins.show",
+  path: "/plugins",
   map() {
-    this.route('media-wiki-import');
-  }
+    this.route("media-wiki-import", { path: "import" });
+  },
 };

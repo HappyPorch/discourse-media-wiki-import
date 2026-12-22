@@ -1,5 +1,7 @@
 module DiscourseMediaWikiImport
   class ImportController < ApplicationController
+    before_action :ensure_logged_in
+    before_action :ensure_admin
 
     ##
     # Parses the uploaded MediaWiki export file and imports each page under the chosen Discourse cateogory.
