@@ -12,7 +12,7 @@ export default {
     }
 
     withPluginApi((api) => {
-      api.setAdminPluginIcon(PLUGIN_ID, "file-import");
+      api.setAdminPluginIcon(PLUGIN_ID, "file-arrow-up");
       api.addAdminPluginConfigurationNav(PLUGIN_ID, [
         {
           label: "media_wiki_import.import.nav_label",
