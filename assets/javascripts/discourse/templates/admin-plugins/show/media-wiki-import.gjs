@@ -1,3 +1,4 @@
+import { hash } from "@ember/helper";
 import { on } from "@ember/modifier";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
 import DBreadcrumbsItem from "discourse/ui-kit/d-breadcrumbs-item";
@@ -28,16 +29,17 @@ export default <template>
     <br />
 
     <div>
-      <label for="category">
+      <label>
         {{i18n "media_wiki_import.import.category_label"}}
       </label>
       <CategoryChooser
-        @id="category"
-        @rootNone={{true}}
         @value={{@controller.categoryId}}
-        @allowSubCategories={{true}}
-        @allowUncategorized={{false}}
         @onChange={{@controller.setCategoryId}}
+        @options={{hash
+          none="category.none"
+          allowSubCategories=true
+          allowUncategorized=false
+        }}
       />
       {{#if @controller.errorMessageCategory}}
         <p class="error-description">{{@controller.errorMessageCategory}}</p>
