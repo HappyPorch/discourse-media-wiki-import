@@ -1,12 +1,14 @@
-import Component from "@glimmer/component";
+import RouteTemplate from "ember-route-template";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
-import DButton from "discourse/ui-kit/d-button";
-import CategoryChooser from "discourse/select-kit/components/category-chooser";
+import DButton from "discourse/components/d-button";
+import CategoryChooser from "discourse/components/category-chooser";
 import MediaWikiUploader from "../../components/media-wiki-uploader";
 
-export default class MediaWikiImport extends Component {
+class MediaWikiImportController {
   @tracked uploadedMediaWikiExportUrl = null;
   @tracked uploadedMediaWikiExportId = null;
   @tracked categoryId = null;
@@ -15,14 +17,22 @@ export default class MediaWikiImport extends Component {
   @tracked successMessage = null;
   @tracked importing = false;
 
-  @action
-  dummy(event) {
-    event.preventDefault();
+  constructor() {
+    this.importRunning();
   }
 
-  @action
-  uploadComplete(result) {
-    // your upload-complete logic here
+  importRunning(isImporting) {
+    ajax("/media-wiki-import/import-running", { type: "GET" })
+      .then((result) => {
+        this.importing = result;
+
+        if (result) {
+          setTimeout(() => this.importRunning(), 10000);
+        } else if (isImporting) {
+          this.successMessage = "Import finished";
+        }
+      })
+      .catch(popupAjaxError);
   }
 
   @action
@@ -31,14 +41,58 @@ export default class MediaWikiImport extends Component {
   }
 
   @action
+  uploadComplete(result) {
+    this.uploadedMediaWikiExportUrl = result.url;
+    this.uploadedMediaWikiExportId = result.id;
+  }
+
+  @action
   import() {
-    // your import logic here
+    this.errorMessageExportFile = null;
+    this.errorMessageCategory = null;
+    this.successMessage = null;
+
+    if (!this.uploadedMediaWikiExportUrl) {
+      this.errorMessageExportFile = i18n(
+        "media_wiki_import.import.error_missing_export_file"
+      );
+      return;
+    }
+
+    if (!this.categoryId) {
+      this.errorMessageCategory = i18n(
+        "media_wiki_import.import.error_missing_category"
+      );
+      return;
+    }
+
+    this.importing = true;
+
+    ajax("/media-wiki-import/import", {
+      type: "POST",
+      data: {
+        uploadedMediaWikiExportUrl: this.uploadedMediaWikiExportUrl,
+        categoryId: this.categoryId,
+      },
+    })
+      .then((result) => {
+        this.successMessage = result;
+        setTimeout(() => this.importRunning(this.importing), 5000);
+      })
+      .catch(popupAjaxError);
+  }
+
+  @action
+  dummy(event) {
+    event.preventDefault();
   }
 
   get parentCategories() {
     // return the list of parent categories
   }
+}
 
+export default RouteTemplate(
   <template>
     <form class="media-wiki-import" {{on "submit" this.dummy}}>
       <div>
@@ -51,7 +105,6 @@ export default class MediaWikiImport extends Component {
           @uploadedMediaWikiExportId={{this.uploadedMediaWikiExportId}}
           @done={{this.uploadComplete}}
         />
-
         {{#if this.errorMessageExportFile}}
           <p class="error-description">{{this.errorMessageExportFile}}</p>
         {{/if}}
@@ -72,7 +125,6 @@ export default class MediaWikiImport extends Component {
           @allowUncategorized={{false}}
           @onChange={{this.setCategoryId}}
         />
-
         {{#if this.errorMessageCategory}}
           <p class="error-description">{{this.errorMessageCategory}}</p>
         {{/if}}
@@ -88,11 +140,9 @@ export default class MediaWikiImport extends Component {
           @disabled={{this.importing}}
           @label="media_wiki_import.import.submit_label"
         />
-
         {{#if this.successMessage}}
           <p class="success-description">{{this.successMessage}}</p>
         {{/if}}
-
         {{#if this.importing}}
           <p class="progress-description">
             {{i18n "media_wiki_import.import.importing_label"}}
@@ -100,5 +150,6 @@ export default class MediaWikiImport extends Component {
         {{/if}}
       </div>
     </form>
-  </template>
-}
+  </template>,
+  () => new MediaWikiImportController()
+);
