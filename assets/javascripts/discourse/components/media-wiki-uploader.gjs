@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import UppyUpload from "discourse/lib/uppy/uppy-upload";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -32,7 +33,7 @@ export default class MediaWikiUploader extends Component {
           {{i18n "upload"}}
         {{/if}}
         <input
-          {{this.uppyUpload.setup}}
+          {{didInsert this.uppyUpload.setup}}
           id={{@id}}
           class="hidden-upload-field"
           disabled={{this.uppyUpload.uploading}}
