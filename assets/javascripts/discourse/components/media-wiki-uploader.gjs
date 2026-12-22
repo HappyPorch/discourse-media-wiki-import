@@ -4,7 +4,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { i18n } from "discourse-i18n";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
-import { UppyUpload } from "discourse/lib/uppy/uppy-upload";
+import UppyUpload from "discourse/lib/uppy/uppy-upload";
 
 export default class MediaWikiUploader extends Component {
   @service siteSettings;
